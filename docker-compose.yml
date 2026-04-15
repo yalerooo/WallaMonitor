@@ -1,0 +1,24 @@
+services:
+  wallapop-monitor:
+    build: .
+    container_name: wallapop-monitor
+    ports:
+      - "${PORT:-8080}:8080"
+    volumes:
+      # Persiste config y estado fuera del contenedor
+      # Crea wallapop_config.json copiando wallapop_config.example.json
+      - ./wallapop_config.json:/app/wallapop_config.json:ro
+      - ./seen_items.json:/app/seen_items.json
+      - ./recent_items.json:/app/recent_items.json
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+    # Chromium headless necesita estos permisos en Linux
+    security_opt:
+      - seccomp:unconfined
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/status')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s

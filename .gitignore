@@ -1,0 +1,39 @@
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# ── Runtime data (auto-generated) ────────────────────────────
+seen_items.json
+recent_items.json
+monitor_autostart.json
+
+# ── Personal config (copy wallapop_config.example.json) ──────
+wallapop_config.json
+
+# ── Logs / debug ─────────────────────────────────────────────
+*.log
+debug_response.html
+next_data_full.json
+
+# ── OS ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── IDE ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Docker ───────────────────────────────────────────────────
+.env

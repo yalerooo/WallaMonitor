@@ -1,0 +1,50 @@
+{
+  "_comentario": "Copia este archivo como 'wallapop_config.json' y edítalo con tu búsqueda.",
+  "keywords": "nintendo new 3ds",
+  "extra_keywords": [
+    "new nintendo 3ds",
+    "n3ds"
+  ],
+  "_ayuda_extra_keywords": "Búsquedas adicionales que se combinan con 'keywords'. Los duplicados se eliminan automáticamente.",
+  "category_id": "24200",
+  "order_by": "newest",
+  "check_interval_seconds": 60,
+  "latitude": null,
+  "longitude": null,
+  "_ayuda_ubicacion": "Latitud/longitud para búsquedas por zona. Ej: 40.4165 / -3.70256 (Madrid)",
+  "deep_scan_playwright": true,
+  "_ayuda_deep_scan": "true = también usa Playwright para encontrar anuncios editados recientemente. Más lento pero más completo.",
+  "display_any_keywords": [],
+  "_ayuda_display": "Solo se muestran anuncios cuyo título contenga alguna de estas palabras. Los que cumplen todos los filtros siempre se muestran.",
+  "filters": {
+    "max_price": 200,
+    "min_price": 50,
+    "required_keywords": [],
+    "required_any_keywords": [],
+    "excluded_keywords": [],
+    "title_first_word_exclude": [],
+    "conditions": [],
+    "location_city": null,
+    "max_distance_km": null,
+    "excluded_sellers": [],
+    "_ayuda_conditions": "Valores posibles: nuevo, como_nuevo, en_buen_estado, aceptable, muy_usado. Deja [] para cualquier condición.",
+    "_ayuda_precio": "Precio en euros. null = sin límite.",
+    "_ayuda_required_keywords": "Palabras que DEBEN aparecer en el título o descripción.",
+    "_ayuda_required_any_keywords": "Basta con que aparezca UNA de estas palabras.",
+    "_ayuda_excluded_keywords": "Anuncios con estas palabras en el título/descripción serán ignorados.",
+    "_ayuda_title_first_word_exclude": "Si la primera palabra del título coincide con alguna de estas, el anuncio se ignora."
+  },
+  "notifications": {
+    "desktop": true,
+    "sound": true,
+    "open_browser": false,
+    "telegram": {
+      "enabled": false,
+      "bot_token": "TU_BOT_TOKEN_AQUI",
+      "chat_id": "TU_CHAT_ID_AQUI",
+      "_ayuda": "Crea un bot con @BotFather en Telegram, rellena bot_token y chat_id, y pon enabled en true."
+    }
+  },
+  "_ayuda_order_by": "Opciones: newest, most_relevance, price_low_to_high, price_high_to_low",
+  "_ayuda_intervalo": "Segundos entre comprobaciones. Mínimo recomendado: 30."
+}

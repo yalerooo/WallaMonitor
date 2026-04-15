@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallapop Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <style>
+  /* ── Reset ───────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Design tokens ───────────────────────────────────────────── */
+  :root {
+    --bg:       #080808;
+    --surface:  #101010;
+    --surface2: #171717;
+    --surface3: #1e1e1e;
+    --bd:       rgba(255,255,255,.07);
+    --bd2:      rgba(255,255,255,.13);
+    --text:     #e2e2e2;
+    --text2:    #858585;
+    --text3:    #484848;
+    --accent:   #00C4A7;
+    --accent-l: rgba(0,196,167,.12);
+    --accent-b: rgba(0,196,167,.3);
+    --teal:     #00C4A7;
+    --teal-l:   rgba(0,196,167,.1);
+    --teal-b:   rgba(0,196,167,.26);
+    --amber:    #d4a050;
+    --amber-l:  rgba(212,160,80,.1);
+    --amber-b:  rgba(212,160,80,.3);
+    --red:      #e06c75;
+    --green:    #7ec88a;
+    --r:        12px;
+  }
+
+  /* ── Base ────────────────────────────────────────────────────── */
+  body {
+    min-height: 100vh;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: var(--text);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 70% 40% at 50% -10%, rgba(0,196,167,.1)  0%, transparent 65%),
+      radial-gradient(ellipse 40% 35% at 4%   92%,  rgba(0,196,167,.06) 0%, transparent 55%);
+  }
+  }
+  /* Subtle grain — adds depth and removes the flat "generated" feel */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 9999;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
+    opacity: .03;
+  }
+
+  /* ── Glass helpers ───────────────────────────────────────────── */
+  .glass      { background: var(--surface);  border: 1px solid var(--bd); }
+  .glass-dark { background: var(--surface);  border: 1px solid var(--bd); }
+
+  /* ── Navbar ──────────────────────────────────────────────────── */
+  .navbar {
+    position: sticky; top: 0; z-index: 200;
+    padding: 0 24px;
+    background: rgba(5,5,5,.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--bd);
+  }
+  .navbar-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 54px; gap: 12px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px;
+    font-size: .97rem; font-weight: 700; letter-spacing: -.02em; color: var(--text);
+    white-space: nowrap;
+  }
+  .brand-logo {
+    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+    background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    box-shadow: 0 2px 14px rgba(0,196,167,.2);
+  }
+  .nav-right { display: flex; align-items: center; gap: 5px; }
+
+  /* ── Status badge ────────────────────────────────────────────── */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 6px;
+    font-size: .71rem; font-weight: 600; white-space: nowrap;
+    transition: all .2s;
+  }
+  .status-off { background: var(--surface2); border: 1px solid var(--bd);    color: var(--text3); }
+  .status-on  { background: var(--teal-l);   border: 1px solid var(--teal-b); color: var(--teal); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot-off { background: var(--text3); }
+  .dot-on  { background: var(--teal); animation: pulse-dot 2.2s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  /* ── Buttons ─────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 13px; border-radius: 7px;
+    font-size: .78rem; font-weight: 600; border: 1px solid transparent;
+    cursor: pointer; transition: all .12s; text-decoration: none;
+    white-space: nowrap; line-height: 1; outline: none;
+    font-family: inherit;
+  }
+  .btn:active { opacity: .75; transform: scale(.97); }
+  .btn-glass  { background: var(--surface2); border-color: var(--bd); color: var(--text2); }
+  .btn-glass:hover { background: var(--surface3); border-color: var(--bd2); color: var(--text); }
+  .btn-go {
+    background: #00C4A7;
+    color: #050505; border-color: transparent;
+    box-shadow: 0 2px 14px rgba(0,196,167,.35);
+  }
+  .btn-go:hover { background: #00b096; box-shadow: 0 5px 22px rgba(0,196,167,.5); }
+  .btn-stop {
+    background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.25); color: var(--red);
+  }
+  .btn-stop:hover { background: rgba(239,68,68,.22); }
+  .btn-sm   { padding: 4px 9px; font-size: .71rem; border-radius: 6px; }
+  .btn-icon { padding: 6px; border-radius: 7px; }
+
+  /* ── Layout ──────────────────────────────────────────────────── */
+  .page { padding: 18px 22px 60px; }
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width:640px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
+
+  .stat-card {
+    border-radius: var(--r); padding: 16px 18px;
+    background: var(--surface); border: 1px solid var(--bd);
+    display: flex; align-items: center; gap: 13px;
+    transition: border-color .15s;
+  }
+  .stat-card:hover { border-color: var(--bd2); }
+  /* Per-stat colored left-border accent */
+  .stat-card:has(.si-blue)   { border-left: 2px solid rgba(180,180,180,.2); }
+  .stat-card:has(.si-teal)   { border-left: 2px solid rgba(0,196,167,.4); }
+  .stat-card:has(.si-purple) { border-left: 2px solid rgba(180,180,180,.2); }
+  .stat-card:has(.si-amber)  { border-left: 2px solid rgba(212,160,80,.4); }
+  .stat-icon {
+    width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 17px;
+  }
+  .si-blue   { background: rgba(255,255,255,.07); color: #aaaaaa; }
+  .si-teal   { background: var(--teal-l);           color: var(--teal); }
+  .si-purple { background: rgba(255,255,255,.07);   color: #aaaaaa; }
+  .si-amber  { background: var(--amber-l);           color: var(--amber); }
+  .stat-val { font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .stat-lbl { font-size: .66rem; color: var(--text3); margin-top: 4px; font-weight: 500; letter-spacing: .01em; }
+
+  .content-grid {
+    display: grid; grid-template-columns: 260px 1fr;
+    gap: 10px; align-items: start;
+  }
+  @media (max-width:900px) { .content-grid { grid-template-columns: 1fr; } }
+
+  /* ── Panel ───────────────────────────────────────────────────── */
+  .panel { border-radius: var(--r); overflow: hidden; background: var(--surface); border: 1px solid var(--bd); }
+  .panel-hdr {
+    padding: 11px 15px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid var(--bd);
+  }
+  .panel-title {
+    display: flex; align-items: center; gap: 7px;
+    font-size: .76rem; font-weight: 600;
+    color: var(--text2);
+  }
+  .panel-title i { font-size: 13px; opacity: .7; }
+
+  /* ── Log ─────────────────────────────────────────────────────── */
+  .log-body {
+    height: calc(100vh - 195px); min-height: 400px; overflow-y: auto;
+    padding: 10px 13px;
+    font-family: 'JetBrains Mono','Fira Code','Courier New',monospace;
+    font-size: .72rem; line-height: 1.8;
+    background: rgba(3,3,3,.6);
+  }
+  .le { margin-bottom: 0; }
+  .le-ts    { color: var(--text3); margin-right: 5px; user-select: none; }
+  .le-match { color: var(--teal);  font-weight: 600; }
+  .le-warn  { color: var(--amber); }
+  .le-error { color: var(--red);   }
+  .le-info  { color: var(--text3); }
+
+  /* ── Items area ──────────────────────────────────────────────── */
+  .items-scroll { height: calc(100vh - 297px); min-height: 300px; overflow-y: auto; padding: 12px; }
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px; align-content: start;
+  }
+
+  /* ── Filter tabs ─────────────────────────────────────────────── */
+  .filter-tabs { display: flex; gap: 3px; }
+  .ftab {
+    padding: 4px 11px; border-radius: 6px;
+    font-size: .69rem; font-weight: 600; cursor: pointer;
+    transition: all .12s;
+    background: none; border: none;
+    color: var(--text3); user-select: none;
+  }
+  .ftab:hover  { color: var(--text2); background: var(--surface2); }
+  .ftab.active { background: var(--accent-l); color: var(--accent); }
+
+  /* ── Pill badge ──────────────────────────────────────────────── */
+  .pill-badge {
+    display: inline-flex; align-items: center;
+    background: var(--teal-l); border: 1px solid var(--teal-b);
+    color: var(--teal); border-radius: 20px; font-size: .65rem; font-weight: 700;
+    padding: 2px 8px; min-width: 24px; justify-content: center;
+  }
+
+  /* ── Items toolbar ───────────────────────────────────────────── */
+  .items-toolbar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 13px;
+    border-bottom: 1px solid var(--bd);
+    flex-shrink: 0;
+  }
+  .toolbar-search { flex: 1; min-width: 0; position: relative; }
+  .toolbar-search i {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: .75rem; pointer-events: none;
+  }
+  .toolbar-search input {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--bd); border-radius: 7px;
+    padding: 6px 10px 6px 28px;
+    font-size: .75rem; color: var(--text); outline: none; font-family: inherit;
+    transition: border-color .12s;
+  }
+  .toolbar-search input::placeholder { color: var(--text3); }
+  .toolbar-search input:focus { border-color: var(--accent-b); }
+  .toolbar-sort {
+    display: flex; gap: 2px; flex-shrink: 0;
+    background: var(--surface2); border: 1px solid var(--bd);
+    border-radius: 7px; padding: 3px;
+  }
+  .sort-btn {
+    background: none; border: none; border-radius: 5px; padding: 4px 9px;
+    font-size: .68rem; color: var(--text3); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: all .12s; white-space: nowrap; user-select: none; font-weight: 600;
+    font-family: inherit;
+  }
+  .sort-btn:hover  { background: var(--surface3); color: var(--text2); }
+  .sort-btn.active { background: var(--accent-l); color: var(--accent); }
+
+  /* ── Item card ───────────────────────────────────────────────── */
+  .item-card {
+    border-radius: var(--r); overflow: hidden;
+    position: relative;
+    background: var(--surface2);
+    border: 1px solid var(--bd);
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+    animation: card-in .28s cubic-bezier(.2,.85,.4,1) both;
+    display: flex; flex-direction: column;
+  }
+  .item-card:hover {
+    border-color: var(--bd2);
+    box-shadow: 0 8px 30px rgba(0,0,0,.65), 0 2px 8px rgba(0,196,167,.06);
+    transform: translateY(-2px);
+  }
+  .item-card.is-match {
+    border-color: var(--teal-b);
+    box-shadow: 0 2px 16px rgba(45,212,191,.08);
+  }
+  .item-card.is-match:hover {
+    border-color: rgba(45,212,191,.45);
+    box-shadow: 0 8px 28px rgba(45,212,191,.12);
+  }
+  @keyframes card-in {
+    from { opacity:0; transform: translateY(8px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ── Card thumbnail ──────────────────────────────────────────── */
+  .card-thumb {
+    position: relative; width: 100%; aspect-ratio: 3/2;
+    overflow: hidden; background: var(--surface3); flex-shrink: 0;
+  }
+  .card-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .4s ease; display: block; cursor: zoom-in;
+  }
+  .item-card:hover .card-thumb img { transform: scale(1.04); }
+  .card-thumb-placeholder {
+    width: 100%; aspect-ratio: 3/2; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface3); color: var(--text3); font-size: 2rem;
+  }
+  .card-price-overlay {
+    position: absolute; bottom: 8px; left: 8px;
+    background: rgba(10,9,16,.9);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 6px; padding: 3px 10px;
+    font-size: .93rem; font-weight: 800; color: #f1f5f9;
+    letter-spacing: -.035em; line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .item-card.is-match .card-price-overlay { color: var(--teal); }
+  .item-card.is-match::before {
+    content: ''; position: absolute; top: 0; left: 0; z-index: 2;
+    width: 3px; height: 36px;
+    background: linear-gradient(180deg, var(--teal), transparent);
+  }
+
+  /* ── NEW badge ───────────────────────────────────────────────── */
+  .badge-new {
+    position: absolute; top: 10px; left: 10px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #00C4A7 0%, #00a890 100%);
+    border: none;
+    padding: 5px 10px 5px 8px; border-radius: 999px;
+    font-size: .6rem; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: #03160e;
+    box-shadow: 0 2px 12px rgba(0,196,167,.45), 0 0 0 1.5px rgba(0,196,167,.25);
+    animation: badge-in .35s cubic-bezier(.2,.85,.4,1.3) both;
+  }
+  .badge-new::before {
+    content: '';
+    position: absolute; inset: 0; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255,255,255,.22) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #03160e; opacity: .55; flex-shrink: 0;
+    animation: blink-dot 1.8s ease-in-out infinite;
+  }
+  .btn-dismiss-new {
+    background: rgba(0,0,0,.2); border: none;
+    width: 15px; height: 15px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; color: rgba(0,0,0,.6); line-height: 1;
+    margin-left: 2px; padding: 0;
+    transition: background .12s, color .12s, transform .12s;
+    font-size: .7rem;
+  }
+  .btn-dismiss-new:hover {
+    background: rgba(0,0,0,.38); color: #03160e;
+    transform: scale(1.15);
+  }
+  @keyframes blink-dot { 0%,100%{opacity:.55} 50%{opacity:.12} }
+  @keyframes badge-in  { from{opacity:0;transform:scale(.55) translateY(-4px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+  /* ── Card body ───────────────────────────────────────────────── */
+  .card-body { padding: 11px 12px 10px; flex: 1; display: flex; flex-direction: column; }
+  .card-title {
+    font-size: .82rem; font-weight: 600; color: var(--text); line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; margin-bottom: 5px; flex: 1;
+  }
+  .card-desc {
+    font-size: .68rem; color: var(--text2); line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; margin-bottom: 6px; cursor: default;
+  }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .meta-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--surface3); border: 1px solid var(--bd);
+    border-radius: 5px; padding: 2px 7px;
+    font-size: .63rem; color: var(--text2);
+  }
+  .meta-chip i { font-size: 9px; }
+  .card-link {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: .72rem; font-weight: 600;
+    padding: 7px 10px; border-radius: 7px;
+    background: var(--surface3); border: 1px solid var(--bd);
+    color: var(--text3); text-decoration: none; transition: all .12s;
+    letter-spacing: .01em;
+  }
+  .card-link:hover { border-color: var(--bd2); color: var(--text2); }
+  .item-card.is-match .card-link { background: var(--teal-l); border-color: var(--teal-b); color: var(--teal); }
+  .item-card.is-match .card-link:hover { background: rgba(45,212,191,.18); }
+
+  /* ── Empty state ─────────────────────────────────────────────── */
+  .empty-state { grid-column: 1 / -1; padding: 52px 24px; text-align: center; }
+  .empty-state i { font-size: 2.6rem; display: block; margin-bottom: 12px; color: var(--text3); }
+  .empty-state p { font-size: .78rem; color: var(--text3); line-height: 1.65; }
+
+  /* ── Scrollbar ───────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 3px; height: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 3px; }
+
+  /* ── Config modal ────────────────────────────────────────────── */
+  .modal-veil {
+    display: none; position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,.65); backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-veil.open { display: flex; }
+  .modal-box {
+    width: min(660px, 100%); border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--bd2);
+    box-shadow: 0 32px 72px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04) inset;
+    display: flex; flex-direction: column; max-height: 90vh;
+    animation: modal-in .2s cubic-bezier(.2,.85,.4,1) both;
+  }
+  @keyframes modal-in {
+    from { opacity:0; transform: translateY(14px) scale(.98); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
+  }
+  .modal-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px 0; flex-shrink: 0;
+  }
+  .modal-title { font-size: .92rem; font-weight: 700; display:flex; align-items:center; gap:8px; }
+  .modal-body {
+    overflow-y: auto; padding: 14px 20px 8px; flex: 1;
+    scrollbar-width: thin; scrollbar-color: var(--bd2) transparent;
+  }
+  .cfg-section {
+    background: var(--surface2); border: 1px solid var(--bd);
+    border-radius: 10px; padding: 12px 14px 11px; margin-bottom: 9px;
+  }
+  .cfg-section-title {
+    font-size: .66rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 11px; display: flex; align-items: center; gap: 5px;
+  }
+  .cfg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cfg-row.one { grid-template-columns: 1fr; }
+  .cfg-field { display: flex; flex-direction: column; gap: 4px; }
+  .cfg-label {
+    font-size: .67rem; font-weight: 600; color: var(--text2);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .cfg-label i { color: var(--accent); font-size: .7rem; }
+  .cfg-input {
+    background: var(--surface3); border: 1px solid var(--bd);
+    border-radius: 7px; padding: 7px 10px;
+    font-size: .77rem; color: var(--text); outline: none;
+    transition: border-color .12s; width: 100%; font-family: inherit;
+  }
+  .cfg-input:focus { border-color: var(--accent-b); }
+  .cfg-input[type=number] { -moz-appearance: textfield; }
+  .cfg-input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .cfg-tags-wrap {
+    background: var(--surface3); border: 1px solid var(--bd);
+    border-radius: 7px; padding: 5px 7px;
+    display: flex; flex-wrap: wrap; gap: 4px;
+    cursor: text; transition: border-color .12s;
+    min-height: 35px; align-items: center;
+  }
+  .cfg-tags-wrap:focus-within { border-color: var(--accent-b); }
+  .cfg-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--accent-l); border: 1px solid var(--accent-b);
+    border-radius: 5px; padding: 2px 7px 2px 8px;
+    font-size: .69rem; color: var(--accent); white-space: nowrap;
+  }
+  .cfg-tag-x {
+    background: none; border: none; padding: 0; cursor: pointer;
+    color: currentColor; line-height: 1; opacity: .6;
+    display: flex; align-items: center;
+  }
+  .cfg-tag-x:hover { opacity: 1; }
+  .cfg-tag-input {
+    background: none; border: none; outline: none;
+    font-size: .75rem; color: var(--text); min-width: 80px; flex: 1;
+    padding: 2px 3px; font-family: inherit;
+  }
+  .cfg-conds { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cfg-cond-lbl {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 6px; font-size: .72rem; cursor: pointer;
+    background: var(--surface3); border: 1px solid var(--bd);
+    transition: all .12s; user-select: none;
+  }
+  .cfg-cond-lbl input { display: none; }
+  .cfg-cond-lbl.checked { background: var(--teal-l); border-color: var(--teal-b); color: var(--teal); }
+  .cfg-hint  { font-size: .64rem; color: var(--text3); margin-top: 2px; }
+  .cfg-error { font-size: .73rem; color: var(--red); padding: 6px 14px; display: none; }
+  .modal-footer-btns {
+    display: flex; justify-content: flex-end; gap: 6px;
+    padding: 10px 20px 16px; flex-wrap: wrap; flex-shrink: 0;
+    border-top: 1px solid var(--bd); margin-top: 4px;
+  }
+
+  /* ── Misc ────────────────────────────────────────────────────── */
+  .divider { width: 1px; height: 20px; background: var(--bd); }
+
+  /* ── Lightbox ────────────────────────────────────────────────── */
+  .lb-veil {
+    display: none; position: fixed; inset: 0; z-index: 400;
+    background: rgba(0,0,0,.9); backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px;
+    padding: 52px 60px 16px;
+  }
+  .lb-veil.open { display: flex; }
+  .lb-wrap {
+    position: relative;
+    width: 100%; flex: 1; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .lb-main {
+    position: relative;
+    flex: 1; min-height: 0; width: 100%;
+    background: transparent; border: none;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .lb-main img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; transition: opacity .15s;
+    border-radius: 12px;
+    box-shadow: 0 28px 70px rgba(0,0,0,.75);
+    display: block;
+    cursor: zoom-in;
+    transform-origin: 50% 50%;
+    transition: opacity .15s, transform .25s cubic-bezier(.2,.85,.35,1);
+  }
+  .lb-main img.fading { opacity: 0; }
+  .lb-main img.zoomed {
+    cursor: zoom-out;
+    transform: scale(2.5) translate(var(--zx,0px), var(--zy,0px));
+  }
+  .lb-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(12,12,17,.85); border: 1px solid var(--bd2);
+    color: var(--text); font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all .12s; z-index: 1;
+  }
+  .lb-arrow:hover { background: var(--accent-l); border-color: var(--accent-b); color: var(--accent); }
+  .lb-arrow-prev { left: 8px; }
+  .lb-arrow-next { right: 8px; }
+  .lb-arrow.hidden { opacity: 0; pointer-events: none; }
+  .lb-counter {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(10,10,14,.8); border: 1px solid var(--bd);
+    border-radius: 20px; padding: 3px 12px;
+    font-size: .69rem; font-weight: 600; color: var(--text2);
+  }
+  .lb-loader {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; color: var(--accent);
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .lb-strip {
+    display: flex; gap: 5px; flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
+    padding: 2px 0; scrollbar-width: thin;
+  }
+  .lb-thumb {
+    width: 54px; height: 54px; flex-shrink: 0;
+    border-radius: 7px; overflow: hidden;
+    border: 2px solid var(--bd); cursor: pointer; transition: border-color .12s;
+  }
+  .lb-thumb img    { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lb-thumb.active { border-color: var(--accent); }
+  .lb-thumb:hover  { border-color: var(--bd2); }
+  .lb-close {
+    position: fixed; top: 16px; right: 16px;
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--bd);
+    color: var(--text2); font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all .12s; z-index: 1;
+  }
+  .lb-close:hover { background: rgba(239,68,68,.2); border-color: rgba(239,68,68,.3); color: var(--red); }
+  .lb-title {
+    font-size: .76rem; color: var(--text3); text-align: center;
+    max-width: 500px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ── Inline card carousel ────────────────────────────────────── */
+  .ct-btn {
+    position: absolute; z-index: 3; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(10,10,14,.82); border: 1px solid var(--bd2);
+    color: var(--text); font-size: 11px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; opacity: 0; transition: opacity .15s, background .12s; user-select: none;
+  }
+  .ct-btn:hover { background: var(--accent-l); border-color: var(--accent-b); color: var(--accent); }
+  .ct-btn:disabled { opacity: .3 !important; cursor: wait; }
+  .card-thumb:hover .ct-btn { opacity: 1; }
+  .ct-prev { left: 5px; }
+  .ct-next { right: 5px; }
+  .ct-btn.ct-hidden { display: none !important; }
+  .ct-count {
+    position: absolute; bottom: 6px; right: 7px; z-index: 3;
+    background: rgba(10,10,14,.8); border: 1px solid var(--bd);
+    border-radius: 20px; padding: 1px 7px;
+    font-size: .58rem; font-weight: 600; color: var(--text3);
+    pointer-events: none;
+  }
+
+  /* ── In-app toasts ─────────────────────── */
+  #toast-stack {
+    position: fixed; top: 72px; right: 18px; z-index: 500;
+    display: flex; flex-direction: column; gap: 10px;
+    pointer-events: none;
+  }
+  .notif-toast {
+    pointer-events: all;
+    background: var(--surface2); border: 1px solid var(--accent);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px; padding: 14px 16px;
+    min-width: 270px; max-width: 340px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.6);
+    cursor: pointer;
+    transform: translateX(110%);
+    opacity: 0;
+    transition: transform .3s cubic-bezier(.2,.85,.35,1), opacity .3s;
+  }
+  .notif-toast.show {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  .notif-toast-title {
+    font-size: .9rem; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+  .notif-toast-sub {
+    font-size: .78rem; color: var(--accent);
+  }
+  .notif-toast-close {
+    position: absolute; top: 8px; right: 10px;
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 1rem; line-height: 1;
+    padding: 0;
+  }
+  </style>
+</head>
+<body>
+<div id="toast-stack"></div>
+
+<!-- ═══ NAVBAR ════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="brand">
+      <div class="brand-logo"><i class="bi bi-broadcast-pin" style="color:#00C4A7;font-size:14px"></i></div>
+      Wallapop Monitor
+    </div>
+    <div class="nav-right">
+      <div id="status-badge" class="status-badge status-off">
+        <span class="dot dot-off" id="status-dot"></span>
+        <span id="status-text">Detenido</span>
+      </div>
+      <div class="divider"></div>
+      <button id="btn-notif" class="btn btn-glass btn-icon" onclick="requestNotifPermission()" title="Notificaciones del navegador">
+        <i class="bi bi-bell"></i>
+      </button>
+      <button class="btn btn-glass btn-icon" onclick="openConfig()" title="Configuración">
+        <i class="bi bi-sliders"></i>
+      </button>
+      <button id="btn-toggle" class="btn btn-go" onclick="toggleMonitor()" disabled style="opacity:.5;cursor:not-allowed">
+        <i class="bi bi-arrow-clockwise" style="animation:spin .8s linear infinite"></i><span>Cargando…</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ PAGE ══════════════════════════════════════════════════ -->
+<div class="page">
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card glass">
+      <div class="stat-icon si-blue"><i class="bi bi-eye-fill"></i></div>
+      <div>
+        <div class="stat-val" id="stat-seen">—</div>
+        <div class="stat-lbl">Total vistos</div>
+      </div>
+    </div>
+    <div class="stat-card glass">
+      <div class="stat-icon si-teal"><i class="bi bi-check2-all"></i></div>
+      <div>
+        <div class="stat-val" id="stat-matches" style="color:var(--accent)">—</div>
+        <div class="stat-lbl">Coincidencias</div>
+      </div>
+    </div>
+    <div class="stat-card glass">
+      <div class="stat-icon si-purple"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+      <div>
+        <div class="stat-val" id="stat-scan">—</div>
+        <div class="stat-lbl">Último escaneo</div>
+      </div>
+    </div>
+    <div class="stat-card glass">
+      <div class="stat-icon si-amber"><i class="bi bi-clock-history"></i></div>
+      <div>
+        <div class="stat-val" id="stat-last" style="font-size:.95rem;font-weight:700">—</div>
+        <div class="stat-lbl">Última vez</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two-col content -->
+  <div class="content-grid">
+
+    <!-- Log panel -->
+    <div class="panel glass-dark">
+      <div class="panel-hdr">
+        <div class="panel-title"><i class="bi bi-terminal-fill"></i> Log en tiempo real</div>
+        <button class="btn btn-glass btn-sm" onclick="clearLog()" title="Limpiar">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </div>
+      <div class="log-body" id="log-container"></div>
+    </div>
+
+    <!-- Items panel -->
+    <div class="panel glass-dark">
+      <div class="panel-hdr">
+        <div class="panel-title"><i class="bi bi-collection-fill"></i> Anuncios detectados</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="filter-tabs">
+            <div class="ftab active" data-filter="all"   onclick="setFilter('all')">Todos</div>
+            <div class="ftab"        data-filter="match" onclick="setFilter('match')">Coincidencias</div>
+            <div class="ftab"        data-filter="new"   onclick="setFilter('new')">Nuevos</div>
+          </div>
+          <span class="pill-badge" id="new-badge" style="display:none;background:rgba(0,196,167,.14);color:#00C4A7;border-color:rgba(0,196,167,.3)">0</span>
+          <button class="btn btn-glass btn-sm" id="btn-dismiss-all" onclick="dismissAllNew()" style="display:none" title="Marcar todos como vistos"><i class="bi bi-check-all"></i> Vistos</button>
+          <span class="pill-badge" id="match-badge" style="display:none">0</span>
+        </div>
+      </div>
+      <!-- Search + Sort toolbar -->
+      <div class="items-toolbar">
+        <div class="toolbar-search">
+          <i class="bi bi-search"></i>
+          <input id="items-search" type="text" placeholder="Buscar en títulos…"
+            oninput="setSearch(this.value)">
+        </div>
+        <div class="toolbar-sort">
+          <button class="sort-btn" id="sort-date" onclick="setSort('date')" title="Orden de llegada">
+            <i class="bi bi-clock-history"></i> Reciente
+          </button>
+          <button class="sort-btn" id="sort-asc" onclick="setSort('asc')" title="Precio: menor a mayor">
+            <i class="bi bi-sort-numeric-up"></i> Precio ↑
+          </button>
+          <button class="sort-btn" id="sort-desc" onclick="setSort('desc')" title="Precio: mayor a menor">
+            <i class="bi bi-sort-numeric-down-alt"></i> Precio ↓
+          </button>
+        </div>
+      </div>
+      <div class="items-scroll">
+        <div class="items-grid" id="items-container">
+          <div class="empty-state" id="no-items">
+            <i class="bi bi-binoculars"></i>
+            <p>Nada por aquí todavía.<br>Inicia el monitor para empezar a buscar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ CONFIG MODAL ══════════════════════════════════════════ -->
+<div class="modal-veil" id="configModal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-title"><i class="bi bi-sliders"></i>Ajustes</div>
+      <button class="btn btn-glass btn-icon btn-sm" onclick="closeConfig()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- BÚSQUEDA -->
+      <div class="cfg-section">
+        <div class="cfg-section-title"><i class="bi bi-search"></i> Búsqueda</div>
+        <div class="cfg-row one" style="margin-bottom:10px">
+          <div class="cfg-field">
+            <label class="cfg-label"><i class="bi bi-keyboard"></i> Búsqueda principal</label>
+            <input id="cfg-keywords" class="cfg-input" type="text" placeholder="ej: nintendo new 3ds">
+          </div>
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-label"><i class="bi bi-plus-circle"></i> Búsquedas adicionales <span class="cfg-hint" style="margin-left:4px;margin-top:0">(Enter para añadir)</span></label>
+          <div class="cfg-tags-wrap" id="cfg-extra-wrap" onclick="this.querySelector('.cfg-tag-input').focus()">
+            <input class="cfg-tag-input" id="cfg-extra-input" placeholder="Añadir búsqueda…"
+              onkeydown="cfgTagKey(event,'cfg-extra-wrap','extra_keywords')">
+          </div>
+          <span class="cfg-hint">Se combinan con la principal. Las coincidencias se deduplicant automáticamente.</span>
+        </div>
+      </div>
+
+      <!-- PRECIOS E INTERVALO -->
+      <div class="cfg-section">
+        <div class="cfg-section-title"><i class="bi bi-cash-stack"></i> Precio e intervalo</div>
+        <div class="cfg-row">
+          <div class="cfg-field">
+            <label class="cfg-label"><i class="bi bi-arrow-down-circle"></i> Precio mínimo (€)</label>
+            <input id="cfg-min-price" class="cfg-input" type="number" min="0" placeholder="sin límite">
+          </div>
+          <div class="cfg-field">
+            <label class="cfg-label"><i class="bi bi-arrow-up-circle"></i> Precio máximo (€)</label>
+            <input id="cfg-max-price" class="cfg-input" type="number" min="0" placeholder="sin límite">
+          </div>
+        </div>
+        <div class="cfg-row" style="margin-top:10px">
+          <div class="cfg-field">
+            <label class="cfg-label"><i class="bi bi-clock"></i> Intervalo de escaneo (seg)</label>
+            <input id="cfg-interval" class="cfg-input" type="number" min="30" placeholder="60">
+          </div>
+          <div class="cfg-field">
+            <label class="cfg-label"><i class="bi bi-geo-alt"></i> Ciudad (vacío = toda España)</label>
+            <input id="cfg-city" class="cfg-input" type="text" placeholder="ej: Madrid">
+          </div>
+        </div>
+      </div>
+
+      <!-- UBICACIÓN GPS -->
+      <div class="cfg-section">
+        <div class="cfg-section-title"><i class="bi bi-pin-map"></i> Ubicación GPS (opcional)</div>
+        <div class="cfg-row">
+          <div class="cfg-field">
+            <label class="cfg-label"><i class="bi bi-compass"></i> Latitud</label>
+            <input id="cfg-latitude" class="cfg-input" type="number" step="any" placeholder="ej: 40.4168">
+          </div>
+          <div class="cfg-field">
+            <label class="cfg-label"><i class="bi bi-compass"></i> Longitud</label>
+            <input id="cfg-longitude" class="cfg-input" type="number" step="any" placeholder="ej: -3.7038">
+          </div>
+        </div>
+        <div class="cfg-row" style="margin-top:10px">
+          <div class="cfg-field">
+            <label class="cfg-label"><i class="bi bi-radar"></i> Distancia máxima (km)</label>
+            <input id="cfg-distance" class="cfg-input" type="number" min="1" placeholder="vacío = sin límite">
+          </div>
+          <div class="cfg-field"></div>
+        </div>
+        <span class="cfg-hint" style="margin-top:4px;display:block">Con lat/lon la búsqueda usa la API directa de Wallapop, mucho más rápida.</span>
+      </div>
+
+      <!-- PALABRAS CLAVE FILTRO -->
+      <div class="cfg-section">
+        <div class="cfg-section-title"><i class="bi bi-funnel"></i> Palabras clave de filtro</div>
+        <div class="cfg-field" style="margin-bottom:10px">
+          <label class="cfg-label"><i class="bi bi-check2-circle"></i> Debe contener alguna de <span class="cfg-hint" style="margin-left:4px;margin-top:0">(Enter)</span></label>
+          <div class="cfg-tags-wrap" id="cfg-reqany-wrap" onclick="this.querySelector('.cfg-tag-input').focus()">
+            <input class="cfg-tag-input" id="cfg-reqany-input" placeholder="Añadir palabra…"
+              onkeydown="cfgTagKey(event,'cfg-reqany-wrap','required_any_keywords')">
+          </div>
+          <span class="cfg-hint">El anuncio debe contener al menos una de estas palabras.</span>
+        </div>
+        <div class="cfg-field" style="margin-bottom:10px">
+          <label class="cfg-label"><i class="bi bi-check-all"></i> Debe contener todas <span class="cfg-hint" style="margin-left:4px;margin-top:0">(Enter)</span></label>
+          <div class="cfg-tags-wrap" id="cfg-req-wrap" onclick="this.querySelector('.cfg-tag-input').focus()">
+            <input class="cfg-tag-input" id="cfg-req-input" placeholder="Añadir palabra…"
+              onkeydown="cfgTagKey(event,'cfg-req-wrap','required_keywords')">
+          </div>
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-label"><i class="bi bi-x-circle"></i> Excluir si contiene <span class="cfg-hint" style="margin-left:4px;margin-top:0">(Enter)</span></label>
+          <div class="cfg-tags-wrap" id="cfg-excl-wrap" onclick="this.querySelector('.cfg-tag-input').focus()">
+            <input class="cfg-tag-input" id="cfg-excl-input" placeholder="Añadir palabra…"
+              onkeydown="cfgTagKey(event,'cfg-excl-wrap','excluded_keywords')">
+          </div>
+        </div>
+        <div class="cfg-field" style="margin-top:10px">
+          <label class="cfg-label"><i class="bi bi-skip-start-circle"></i> Excluir si empieza por <span class="cfg-hint" style="margin-left:4px;margin-top:0">(Enter)</span></label>
+          <div class="cfg-tags-wrap" id="cfg-excl1-wrap" onclick="this.querySelector('.cfg-tag-input').focus()">
+            <input class="cfg-tag-input" id="cfg-excl1-input" placeholder="Añadir palabra…"
+              onkeydown="cfgTagKey(event,'cfg-excl1-wrap','title_first_word_exclude')">
+          </div>
+          <span class="cfg-hint">Excluye anuncios cuyo título empiece por estas palabras (ej: «juego», «funda»).</span>
+        </div>
+      </div>
+
+      <!-- MOSTRAR EN PANTALLA -->
+      <div class="cfg-section">
+        <div class="cfg-section-title"><i class="bi bi-eye"></i> Mostrar en pantalla</div>
+        <div class="cfg-field">
+          <label class="cfg-label"><i class="bi bi-filter"></i> Solo mostrar títulos que contengan <span class="cfg-hint" style="margin-left:4px;margin-top:0">(Enter)</span></label>
+          <div class="cfg-tags-wrap" id="cfg-disp-wrap" onclick="this.querySelector('.cfg-tag-input').focus()">
+            <input class="cfg-tag-input" id="cfg-disp-input" placeholder="Añadir palabra…"
+              onkeydown="cfgTagKey(event,'cfg-disp-wrap','display_any_keywords')">
+          </div>
+          <span class="cfg-hint">Vacío = mostrar todo. Los anuncios que coincidan con filtros siempre se muestran.</span>
+        </div>
+      </div>
+
+      <!-- CONDICIÓN -->
+      <div class="cfg-section">
+        <div class="cfg-section-title"><i class="bi bi-patch-check"></i> Condición aceptada</div>
+        <div class="cfg-conds" id="cfg-conds">
+          <label class="cfg-cond-lbl" data-val="nuevo"><input type="checkbox" value="nuevo"> Nuevo</label>
+          <label class="cfg-cond-lbl" data-val="como_nuevo"><input type="checkbox" value="como_nuevo"> Como nuevo</label>
+          <label class="cfg-cond-lbl" data-val="en_buen_estado"><input type="checkbox" value="en_buen_estado"> Buen estado</label>
+          <label class="cfg-cond-lbl" data-val="aceptable"><input type="checkbox" value="aceptable"> Aceptable</label>
+          <label class="cfg-cond-lbl" data-val="muy_usado"><input type="checkbox" value="muy_usado"> Muy usado</label>
+        </div>
+        <span class="cfg-hint" style="margin-top:6px;display:block">Sin selección = acepta cualquier condición.</span>
+      </div>
+
+    </div><!-- /modal-body -->
+
+    <div id="config-error" class="cfg-error"></div>
+    <div class="modal-footer-btns">
+      <button class="btn btn-glass" style="margin-right:auto;color:#f87171;border-color:rgba(248,113,113,.25)" onclick="resetSeen()">
+        <i class="bi bi-arrow-counterclockwise"></i> Borrar historial
+      </button>
+      <button class="btn btn-glass" onclick="closeConfig()">Cancelar</button>
+      <button class="btn btn-go" onclick="saveConfig()"><i class="bi bi-floppy-fill"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LIGHTBOX ══════════════════════════════════════════════ -->
+<div class="lb-veil" id="lb-veil" onclick="lbHandleBackdrop(event)">
+  <button class="lb-close" onclick="lbClose()" title="Cerrar"><i class="bi bi-x-lg"></i></button>
+  <div class="lb-wrap">
+    <div class="lb-title" id="lb-title"></div>
+    <div class="lb-main" id="lb-main">
+      <div class="lb-loader" id="lb-loader"><i class="bi bi-arrow-clockwise"></i></div>
+      <img id="lb-img" src="" alt="" style="display:none" onload="lbImgLoaded()" onerror="lbImgError()" onclick="lbImgClick(event)">
+      <button class="lb-arrow lb-arrow-prev hidden" id="lb-prev" onclick="lbGo(-1)"><i class="bi bi-chevron-left"></i></button>
+      <button class="lb-arrow lb-arrow-next hidden" id="lb-next" onclick="lbGo(1)"><i class="bi bi-chevron-right"></i></button>
+      <div class="lb-counter" id="lb-counter" style="display:none"></div>
+    </div>
+    <div class="lb-strip" id="lb-strip"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ── State ─────────────────────────────────────────────────────
+let isRunning     = false;
+let currentFilter = 'all';
+let currentSort   = 'date';  // 'date' | 'asc' | 'desc'
+let currentSearch = '';
+let matchCount    = 0;
+let newCount      = 0;
+let _cardSeq      = 0;        // monotonic insertion counter for 'Reciente' sort
+const cardMap     = new Map(); // id → { el, isNew, isMatch, title, price, seq }
+
+const DISMISSED_KEY = 'wlp_dismissed';
+function getDismissed() {
+  try { return new Set(JSON.parse(localStorage.getItem(DISMISSED_KEY) || '[]')); }
+  catch { return new Set(); }
+}
+function saveDismissed(s) {
+  try { localStorage.setItem(DISMISSED_KEY, JSON.stringify([...s])); } catch {}
+}
+function updateNewBadge() {
+  const b = document.getElementById('new-badge');
+  if (b) { b.textContent = newCount; b.style.display = newCount > 0 ? 'inline-flex' : 'none'; }
+  const bda = document.getElementById('btn-dismiss-all');
+  if (bda) bda.style.display = newCount > 0 ? '' : 'none';
+}
+function dismissNew(itemId, e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  const card = document.getElementById('c-' + itemId);
+  if (!card || !card.classList.contains('is-new')) return;
+  card.classList.remove('is-new');
+  card.querySelector('.badge-new')?.remove();
+  const entry = cardMap.get(itemId);
+  if (entry) entry.isNew = false;
+  newCount = Math.max(0, newCount - 1);
+  updateNewBadge();
+  if (entry) applyFilter(card, false, entry.isMatch);
+  const d = getDismissed(); d.add(String(itemId)); saveDismissed(d);
+}
+function dismissAllNew() {
+  [...cardMap.entries()].filter(([,v]) => v.isNew).forEach(([id]) => dismissNew(id, null));
+}
+function removeCard(itemId) {
+  const id = String(itemId);
+  const entry = cardMap.get(id);
+  if (!entry) return;
+  if (entry.isNew)   { newCount   = Math.max(0, newCount   - 1); updateNewBadge(); }
+  if (entry.isMatch) { matchCount = Math.max(0, matchCount - 1); updateMatchBadge(); }
+  entry.el.remove();
+  cardMap.delete(id);
+  imgCache.delete(id);
+}
+const imgCache    = new Map(); // id → { images:[], idx:0, fetching, fetched }
+
+// ── Image pre-fetch queue ────────────────────────────────
+const _pfQueue  = [];
+let   _pfActive = 0;
+
+function queuePrefetch(itemId, slug, priority = false) {
+  const cs = imgCache.get(itemId);
+  if (!cs || cs.fetched || cs.fetching) return;
+  if (priority) _pfQueue.unshift({ itemId, slug });
+  else          _pfQueue.push({ itemId, slug });
+  _runPf();
+}
+
+function _imgFetch(itemId, slug) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), 35000);
+  return fetch(`/api/item_images/${encodeURIComponent(itemId)}?slug=${encodeURIComponent(slug)}`, { signal: ctrl.signal })
+    .then(r => r.json())
+    .finally(() => clearTimeout(tid));
+}
+
+function _runPf() {
+  while (_pfActive < 2 && _pfQueue.length) {
+    const { itemId, slug } = _pfQueue.shift();
+    const cs = imgCache.get(itemId);
+    if (!cs || cs.fetched || cs.fetching) continue;
+    _pfActive++;
+    cs.fetching = true;
+    _imgFetch(itemId, slug)
+      .then(data => {
+        const imgs = (data.images || []).filter(Boolean);
+        if (imgs.length) cs.images = imgs;
+      })
+      .catch(() => {})
+      .finally(() => {
+        cs.fetched  = true;
+        cs.fetching = false;
+        _pfActive--;
+        const card = document.getElementById('c-' + itemId);
+        if (card) {
+          if (cs.images.length <= 1)
+            card.querySelectorAll('.ct-btn').forEach(b => b.classList.add('ct-hidden'));
+          else
+            card.querySelectorAll('.ct-btn').forEach(b => b.classList.remove('ct-hidden'));
+        }
+        _runPf();
+      });
+  }
+}
+
+// Lazy pre-fetch via IntersectionObserver as cards scroll into view
+const _pfObserver = ('IntersectionObserver' in window)
+  ? new IntersectionObserver((entries, obs) => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        obs.unobserve(e.target);
+        queuePrefetch(e.target.dataset.id, e.target.dataset.slug || '');
+      });
+    }, { rootMargin: '400px 0px' })
+  : null;
+
+// ── SSE ───────────────────────────────────────────────────────
+function connectSSE() {
+  const es = new EventSource('/events');
+
+  es.addEventListener('log', e => {
+    const d = JSON.parse(e.data);
+    appendLog(d.ts, d.msg, d.level);
+  });
+
+  // ALL items in each scan (both new and seen-before, both match and non-match)
+  es.addEventListener('scan_item', e => {
+    const item = JSON.parse(e.data);
+    addCard(item);
+    if (currentSort !== 'date') setSort(currentSort);
+  });
+
+  // Matching new items → notification
+  es.addEventListener('new_item', e => {
+    const item = JSON.parse(e.data);
+    addCard(item);           // dedup-safe
+    setSort(currentSort);    // re-apply current sort so new item lands in correct position
+    showNotification(item);
+    showToast(item);
+    playBeep();
+    _bumpTitle();            // tab title counter — works even with page in background
+    refreshStatus();
+  });
+
+  // Sold/reserved items → remove card from grid
+  es.addEventListener('remove_item', e => {
+    const { id } = JSON.parse(e.data);
+    removeCard(String(id));
+  });
+
+  es.onerror = () => {
+    appendLog('--:--', 'SSE desconectada — reconectando en 5 s…', 'warn');
+    es.close();
+    setTimeout(connectSSE, 5000);
+  };
+}
+connectSSE();
+
+// ── Log ───────────────────────────────────────────────────────
+const logEl = document.getElementById('log-container');
+
+function appendLog(ts, msg, level) {
+  const el = document.createElement('div');
+  el.className = 'le le-' + level;
+  el.innerHTML = `<span class="le-ts">[${ts}]</span>${esc(msg)}`;
+  logEl.appendChild(el);
+  logEl.scrollTop = logEl.scrollHeight;
+  while (logEl.children.length > 600) logEl.removeChild(logEl.firstChild);
+}
+
+function clearLog() { logEl.innerHTML = ''; }
+
+// ── Cards ─────────────────────────────────────────────────────
+const gridEl = document.getElementById('items-container');
+
+function addCard(item, initial) {
+  document.getElementById('no-items')?.remove();
+
+  const dismissed = getDismissed();
+  const isNew   = !!item.is_new && !dismissed.has(String(item.id));
+  const isMatch = !!item.is_match;
+
+  // Dedup: upgrade flags if card already exists
+  if (cardMap.has(item.id)) {
+    const entry = cardMap.get(item.id);
+    if (isNew && !entry.isNew) {
+      entry.isNew = true;
+      entry.el.classList.add('is-new');
+      if (!entry.el.querySelector('.badge-new')) {
+        const b = document.createElement('div');
+        b.className = 'badge-new';
+        b.innerHTML = `<span class="badge-dot"></span>nuevo<button class="btn-dismiss-new" onclick="dismissNew('${item.id}',event)" title="Marcar como visto"><i class="bi bi-check-lg"></i></button>`;
+        entry.el.prepend(b);
+      }
+      newCount++; updateNewBadge();
+    }
+    if (isMatch && !entry.isMatch) {
+      entry.isMatch = true;
+      entry.el.classList.add('is-match');
+      matchCount++;
+      updateMatchBadge();
+    }
+    // Update price/title if missing
+    if (entry.price === null && item.price != null) entry.price = item.price;
+    return;
+  }
+
+  if (isMatch) { matchCount++; updateMatchBadge(); }
+  if (isNew)   { newCount++;   updateNewBadge(); }
+
+  const card = document.createElement('div');
+  card.className = ['item-card', isNew ? 'is-new' : '', isMatch ? 'is-match' : ''].filter(Boolean).join(' ');
+  card.id = 'c-' + item.id;
+
+  // Build slug from URL: https://es.wallapop.com/item/{slug}
+  const slug = (item.url || '').replace(/.*\/item\//, '');
+
+  card.innerHTML =
+    (isNew ? `<div class="badge-new"><span class="badge-dot"></span>nuevo<button class="btn-dismiss-new" onclick="dismissNew('${item.id}',event)" title="Marcar como visto"><i class="bi bi-check-lg"></i></button></div>` : '') +
+    (item.image
+      ? `<div class="card-thumb">
+           <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" style="cursor:zoom-in"
+                onclick="lbOpen('${esc(item.id)}','${esc(slug)}','${esc(item.title).replace(/'/g,"\\'")}','${esc(item.image)}')"
+                onerror="this.parentElement.innerHTML='<div class=\\'card-thumb-placeholder\\'><i class=\\'bi bi-image\\'></i></div>'">
+           <div class="card-price-overlay">${esc(item.price_str || '?')}</div>
+           <button class="ct-btn ct-prev" onclick="ctGo(event,this,-1)"><i class="bi bi-chevron-left"></i></button>
+           <button class="ct-btn ct-next" onclick="ctGo(event,this,1)"><i class="bi bi-chevron-right"></i></button>
+           <span class="ct-count" style="display:none"></span>
+         </div>`
+      : `<div class="card-thumb-placeholder" onclick="lbOpen('${esc(item.id)}','${esc(slug)}','${esc(item.title).replace(/'/g,"\\'")}',null)" style="cursor:pointer">
+           <i class="bi bi-image"></i>
+         </div>
+         <div style="padding:8px 12px 0;font-size:1rem;font-weight:800;color:${isMatch?'#2dd4bf':'#f8fafc'};letter-spacing:-.025em">${esc(item.price_str || '?')}</div>`) +
+    `<div class="card-body">
+       <div class="card-title">${esc(item.title)}</div>
+       ${item.description ? `<div class="card-desc" title="${esc(item.description)}">${esc(item.description)}</div>` : ''}
+       <div class="card-meta">
+         ${item.city      ? `<span class="meta-chip"><i class="bi bi-geo-alt-fill"></i>${esc(item.city)}</span>` : ''}
+         ${item.condition ? `<span class="meta-chip"><i class="bi bi-patch-check-fill"></i>${esc(item.condition)}</span>` : ''}
+         <span class="meta-chip"><i class="bi bi-clock-fill"></i>${esc(item.ts)}</span>
+       </div>
+       <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="card-link">
+         <i class="bi bi-box-arrow-up-right"></i> Ver anuncio
+       </a>
+     </div>`;
+
+  cardMap.set(item.id, { el: card, isNew, isMatch, title: item.title || '', price: item.price ?? null, seq: _cardSeq++ });
+  card.dataset.id   = item.id;
+  card.dataset.slug = slug;
+  imgCache.set(item.id, { images: item.image ? [item.image] : [], idx: 0, fetching: false, fetched: false });
+  applyFilter(card, isNew, isMatch);
+
+  if (initial) {
+    gridEl.appendChild(card);
+    // Lazy pre-fetch when card scrolls into view
+    if (_pfObserver) _pfObserver.observe(card);
+    else queuePrefetch(item.id, slug);
+  } else {
+    const first = gridEl.querySelector('.item-card');
+    first ? gridEl.insertBefore(card, first) : gridEl.appendChild(card);
+    queuePrefetch(item.id, slug, true); // new SSE item → high priority
+  }
+}
+
+function updateMatchBadge() {
+  const b = document.getElementById('match-badge');
+  b.textContent = matchCount;
+  b.style.display = matchCount > 0 ? 'inline-flex' : 'none';
+}
+
+// ── Filter ────────────────────────────────────────────────────
+function applyFilter(cardEl, isNew, isMatch) {
+  const entry = cardMap.get(cardEl.dataset.id);
+  const searchOk = !currentSearch ||
+    (entry?.title || '').toLowerCase().includes(currentSearch);
+  let show = searchOk;
+  if (show && currentFilter === 'new')   show = isNew;
+  if (show && currentFilter === 'match') show = isMatch;
+  cardEl.style.display = show ? '' : 'none';
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.ftab').forEach(t =>
+    t.classList.toggle('active', t.dataset.filter === f));
+  cardMap.forEach(({ el, isNew, isMatch }) => applyFilter(el, isNew, isMatch));
+}
+
+function setSearch(q) {
+  currentSearch = q.trim().toLowerCase();
+  cardMap.forEach(({ el, isNew, isMatch }) => applyFilter(el, isNew, isMatch));
+}
+
+function setSort(s) {
+  currentSort = s;
+  document.querySelectorAll('.sort-btn').forEach(b =>
+    b.classList.toggle('active', b.id === 'sort-' + s));
+  const grid = document.getElementById('items-container');
+  const cards = [...grid.querySelectorAll('.item-card')];
+  cards.sort((a, b) => {
+    const ea = cardMap.get(a.dataset.id);
+    const eb = cardMap.get(b.dataset.id);
+    if (s === 'asc')  return (ea?.price ?? Infinity)  - (eb?.price ?? Infinity);
+    if (s === 'desc') return (eb?.price ?? -Infinity) - (ea?.price ?? -Infinity);
+    // 'date': highest seq = most recently arrived → first
+    return (eb?.seq ?? 0) - (ea?.seq ?? 0);
+  });
+  cards.forEach(c => grid.appendChild(c));
+}
+
+// ── Browser notifications ─────────────────────────────────────
+let _swReg  = null;
+let _unread = 0;
+const _BASE_TITLE = document.title || 'Wallapop Monitor';
+
+// Pre-init SW using .ready so _swReg is only set once the worker is ACTIVE
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js')
+    .then(() => navigator.serviceWorker.ready)
+    .then(reg  => { _swReg = reg; })
+    .catch(() => {});
+}
+
+// Reset unread counter when user looks at the tab
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    _unread = 0;
+    document.title = _BASE_TITLE;
+  }
+});
+
+function _bumpTitle() {
+  _unread++;
+  document.title = `(${_unread}) ${_BASE_TITLE}`;
+}
+
+// Pre-init AudioContext on first user gesture so playBeep always fires
+let _audioCtx = null;
+function _ensureAudio() {
+  if (_audioCtx) { if (_audioCtx.state === 'suspended') _audioCtx.resume(); return; }
+  try { _audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+}
+document.addEventListener('click', _ensureAudio, { passive: true });
+document.addEventListener('keydown', _ensureAudio, { passive: true });
+
+function requestNotifPermission() {
+  if (!('Notification' in window)) { alert('Tu navegador no soporta notificaciones.'); return; }
+  _ensureAudio(); // treat bell click as user gesture for audio too
+  Notification.requestPermission().then(p => {
+    updateNotifBtn(p);
+    if (p === 'granted') {
+      const opts = { body: '¡Notificaciones activadas!', icon: 'https://es.wallapop.com/favicon.ico' };
+      try {
+        if (_swReg) _swReg.showNotification('Wallapop Monitor', opts);
+        else        new Notification('Wallapop Monitor', opts);
+      } catch(e) {}
+    }
+  });
+}
+
+function updateNotifBtn(perm) {
+  const btn = document.getElementById('btn-notif');
+  if (!btn) return;
+  if (perm === 'granted') {
+    btn.innerHTML = '<i class="bi bi-bell-fill"></i>';
+    btn.style.background  = 'rgba(0,196,167,.14)';
+    btn.style.borderColor = 'rgba(0,196,167,.3)';
+    btn.style.color       = 'var(--accent)';
+    btn.title = 'Notificaciones activas';
+  } else if (perm === 'denied') {
+    btn.innerHTML = '<i class="bi bi-bell-slash-fill"></i>';
+    btn.style.color = 'var(--red)';
+    btn.title = 'Notificaciones bloqueadas en el navegador';
+  } else {
+    btn.title = 'Activar notificaciones del navegador';
+  }
+}
+
+function showNotification(item) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opts = {
+    body: `${item.price_str}  ·  ${item.city || ''}`,
+    icon: 'https://es.wallapop.com/favicon.ico',
+    tag:  String(item.id),
+    data: { url: item.url },
+    renotify: true,
+  };
+  try {
+    if (_swReg) {
+      _swReg.showNotification(`🛒 ${item.title}`, opts).catch(() => {
+        // SW notification failed, fall back to Notification API
+        try { new Notification(`🛒 ${item.title}`, opts); } catch(e) {}
+      });
+    } else {
+      const n = new Notification(`🛒 ${item.title}`, opts);
+      n.onclick = () => { window.open(item.url, '_blank'); n.close(); };
+    }
+  } catch(e) {}
+}
+
+// ── In-app toast ──────────────────────────────────────────────
+function showToast(item) {
+  const stack = document.getElementById('toast-stack');
+  if (!stack) return;
+  const t = document.createElement('div');
+  t.className = 'notif-toast';
+  t.style.position = 'relative';
+  t.innerHTML =
+    `<button class="notif-toast-close" onclick="event.stopPropagation();this.closest('.notif-toast').remove()" title="Cerrar">&times;</button>` +
+    `<div class="notif-toast-title">🛒 ${esc(item.title)}</div>` +
+    `<div class="notif-toast-sub"><strong>${esc(item.price_str)}</strong>${item.city ? '  ·  ' + esc(item.city) : ''}</div>`;
+  t.onclick = () => { window.open(item.url, '_blank'); };
+  stack.appendChild(t);
+  // Double rAF guarantees the initial transform: translateX(110%) is painted before .show
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+  const tid = setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.isConnected && t.remove(), 400);
+  }, 12000);
+  t.dataset.tid = tid;
+}
+
+// ── Audio alert ───────────────────────────────────────────────
+function playBeep() {
+  try {
+    const ctx = _audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') { ctx.resume().then(() => _doBeep(ctx)); return; }
+    _doBeep(ctx);
+  } catch(e) {}
+}
+function _doBeep(ctx) {
+  const osc  = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(880, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.2);
+  gain.gain.setValueAtTime(0.22, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+  osc.start(ctx.currentTime);
+  osc.stop(ctx.currentTime + 0.41);
+}
+
+// ── Monitor ───────────────────────────────────────────────────
+async function toggleMonitor() {
+  const btn = document.getElementById('btn-toggle');
+  btn.disabled = true;
+  btn.style.opacity = '.5';
+  const ep = isRunning ? '/api/stop' : '/api/start';
+  const res = await fetch(ep, { method: 'POST' }).then(r => r.json()).catch(() => null);
+  if (res && !res.ok && res.msg) {
+    appendLog('--:--', res.msg, 'warn');
+  }
+  await refreshStatus();
+  btn.disabled = false;
+  btn.style.opacity = '';
+}
+
+async function refreshStatus() {
+  const s = await fetch('/api/status').then(r => r.json()).catch(() => null);
+  if (!s) return;
+  isRunning = s.running;
+
+  const dot   = document.getElementById('status-dot');
+  const badge = document.getElementById('status-badge');
+  const txt   = document.getElementById('status-text');
+  const btn   = document.getElementById('btn-toggle');
+
+  dot.className   = `dot ${isRunning ? 'dot-on' : 'dot-off'}`;
+  badge.className = `status-badge ${isRunning ? 'status-on' : 'status-off'}`;
+  txt.textContent = isRunning ? 'En marcha' : 'Detenido';
+  btn.className   = `btn ${isRunning ? 'btn-stop' : 'btn-go'}`;
+  btn.innerHTML   = isRunning
+    ? '<i class="bi bi-stop-fill"></i><span>Detener</span>'
+    : '<i class="bi bi-play-fill"></i><span>Iniciar</span>';
+
+  document.getElementById('stat-seen').textContent    = s.total_seen    ?? '—';
+  document.getElementById('stat-matches').textContent = s.matches_found ?? '—';
+  document.getElementById('stat-scan').textContent    = s.last_scan_count != null ? s.last_scan_count : '—';
+  if (s.last_check)
+    document.getElementById('stat-last').textContent  = new Date(s.last_check).toLocaleTimeString('es-ES');
+}
+
+// ── Config ────────────────────────────────────────────────────
+// ── Config form tag-chip helpers ─────────────────────────────
+const _cfgTagData = {}; // key → string[]
+
+function cfgTagKey(e, wrapId, key) {
+  if (e.key !== 'Enter' && e.key !== ',') return;
+  e.preventDefault();
+  const val = e.target.value.trim().toLowerCase();
+  if (!val) return;
+  if (!_cfgTagData[key]) _cfgTagData[key] = [];
+  if (!_cfgTagData[key].includes(val)) {
+    _cfgTagData[key].push(val);
+    cfgRenderTags(wrapId, key);
+  }
+  e.target.value = '';
+}
+
+function cfgRemoveTag(key, val) {
+  if (!_cfgTagData[key]) return;
+  _cfgTagData[key] = _cfgTagData[key].filter(v => v !== val);
+  const wrapMap = {
+    extra_keywords: 'cfg-extra-wrap', required_any_keywords: 'cfg-reqany-wrap',
+    required_keywords: 'cfg-req-wrap', excluded_keywords: 'cfg-excl-wrap',
+    title_first_word_exclude: 'cfg-excl1-wrap',
+    display_any_keywords: 'cfg-disp-wrap'
+  };
+  cfgRenderTags(wrapMap[key], key);
+}
+
+function cfgRenderTags(wrapId, key) {
+  const wrap = document.getElementById(wrapId);
+  if (!wrap) return;
+  const inputEl = wrap.querySelector('.cfg-tag-input');
+  wrap.querySelectorAll('.cfg-tag').forEach(t => t.remove());
+  (_cfgTagData[key] || []).forEach(val => {
+    const t = document.createElement('div');
+    t.className = 'cfg-tag';
+    t.innerHTML = `${esc(val)}<button class="cfg-tag-x" onclick="cfgRemoveTag('${key}','${val.replace(/'/g,"\\'")}')">&#x2715;</button>`;
+    wrap.insertBefore(t, inputEl);
+  });
+}
+
+function cfgLoadTags(key, arr) {
+  _cfgTagData[key] = Array.isArray(arr) ? arr.map(String) : [];
+  const wrapMap = {
+    extra_keywords: 'cfg-extra-wrap', required_any_keywords: 'cfg-reqany-wrap',
+    required_keywords: 'cfg-req-wrap', excluded_keywords: 'cfg-excl-wrap',
+    title_first_word_exclude: 'cfg-excl1-wrap',
+    display_any_keywords: 'cfg-disp-wrap'
+  };
+  cfgRenderTags(wrapMap[key], key);
+}
+
+async function openConfig() {
+  let cfg;
+  try {
+    const resp = await fetch('/api/config');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    cfg = await resp.json();
+  } catch (err) {
+    alert('No se pudo cargar la configuración: ' + err.message);
+    return;
+  }
+
+  document.getElementById('cfg-keywords').value  = cfg.keywords  || '';
+  document.getElementById('cfg-min-price').value = cfg.filters?.min_price ?? '';
+  document.getElementById('cfg-max-price').value = cfg.filters?.max_price ?? '';
+  document.getElementById('cfg-interval').value  = cfg.check_interval_seconds ?? 60;
+  document.getElementById('cfg-city').value      = cfg.filters?.location_city || '';
+  document.getElementById('cfg-latitude').value  = cfg.latitude  ?? '';
+  document.getElementById('cfg-longitude').value = cfg.longitude ?? '';
+  document.getElementById('cfg-distance').value  = cfg.filters?.max_distance_km ?? '';
+
+  cfgLoadTags('extra_keywords',           cfg.extra_keywords                    || []);
+  cfgLoadTags('required_any_keywords',    cfg.filters?.required_any_keywords    || []);
+  cfgLoadTags('required_keywords',        cfg.filters?.required_keywords        || []);
+  cfgLoadTags('excluded_keywords',        cfg.filters?.excluded_keywords        || []);
+  cfgLoadTags('title_first_word_exclude', cfg.filters?.title_first_word_exclude || []);
+  cfgLoadTags('display_any_keywords',     cfg.display_any_keywords              || []);
+
+  // Condition checkboxes
+  const condVals = new Set(cfg.filters?.conditions || []);
+  document.querySelectorAll('#cfg-conds .cfg-cond-lbl').forEach(lbl => {
+    const cb = lbl.querySelector('input');
+    cb.checked = condVals.has(lbl.dataset.val);
+    lbl.classList.toggle('checked', cb.checked);
+    cb.onchange = () => lbl.classList.toggle('checked', cb.checked);
+  });
+
+  document.getElementById('config-error').style.display = 'none';
+  document.getElementById('configModal').classList.add('open');
+}
+
+function closeConfig() {
+  document.getElementById('configModal').classList.remove('open');
+}
+
+async function saveConfig() {
+  const errEl = document.getElementById('config-error');
+  const minP  = document.getElementById('cfg-min-price').value;
+  const maxP  = document.getElementById('cfg-max-price').value;
+  const interval = parseInt(document.getElementById('cfg-interval').value) || 60;
+  const city  = document.getElementById('cfg-city').value.trim() || null;
+  const conds = [...document.querySelectorAll('#cfg-conds .cfg-cond-lbl input:checked')].map(cb => cb.value);
+
+  const cfg = await fetch('/api/config').then(r => r.json());
+
+  const latRaw  = document.getElementById('cfg-latitude').value;
+  const lonRaw  = document.getElementById('cfg-longitude').value;
+  const distRaw = document.getElementById('cfg-distance').value;
+
+  cfg.keywords               = document.getElementById('cfg-keywords').value.trim();
+  cfg.extra_keywords         = _cfgTagData['extra_keywords']        || [];
+  cfg.display_any_keywords   = _cfgTagData['display_any_keywords']  || [];
+  cfg.check_interval_seconds = interval;
+  cfg.latitude               = latRaw  !== '' ? parseFloat(latRaw)  : null;
+  cfg.longitude              = lonRaw  !== '' ? parseFloat(lonRaw)  : null;
+  if (!cfg.filters) cfg.filters = {};
+  cfg.filters.min_price             = minP !== '' ? parseFloat(minP)   : null;
+  cfg.filters.max_price             = maxP !== '' ? parseFloat(maxP)   : null;
+  cfg.filters.max_distance_km       = distRaw !== '' ? parseFloat(distRaw) : null;
+  cfg.filters.location_city         = city;
+  cfg.filters.conditions            = conds;
+  cfg.filters.required_any_keywords    = _cfgTagData['required_any_keywords']    || [];
+  cfg.filters.required_keywords        = _cfgTagData['required_keywords']        || [];
+  cfg.filters.excluded_keywords        = _cfgTagData['excluded_keywords']        || [];
+  cfg.filters.title_first_word_exclude = _cfgTagData['title_first_word_exclude'] || [];
+
+  await fetch('/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cfg),
+  });
+  errEl.style.display = 'none';
+  closeConfig();
+  appendLog('--:--', 'Configuración guardada. Los cambios se aplican en el siguiente ciclo.', 'warn');
+}
+
+async function resetSeen() {
+  if (!confirm('¿Borrar el historial de anuncios vistos?\nEl monitor volverá a detectar todos los anuncios como nuevos.')) return;
+  await fetch('/api/reset', { method: 'POST' });
+  closeConfig();
+}
+
+document.getElementById('configModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('configModal')) closeConfig();
+});
+
+// ── Card image navigation ─────────────────────────────────────────
+async function ctGo(e, btn, dir) {
+  e.stopPropagation();
+  const card = btn.closest('.item-card');
+  if (!card) return;
+  const itemId = card.dataset.id;
+  const slug   = card.dataset.slug || '';
+  if (!imgCache.has(itemId)) return;
+  const cs = imgCache.get(itemId);
+
+  if (!cs.fetched) {
+    if (cs.fetching) {
+      // Pre-fetch already running — wait up to 10 s then give up
+      card.querySelectorAll('.ct-btn').forEach(b => { b.disabled = true; });
+      const deadline = Date.now() + 35000;
+      while (cs.fetching && Date.now() < deadline) await new Promise(r => setTimeout(r, 60));
+      if (cs.fetching) { cs.fetched = true; cs.fetching = false; } // timed out
+      card.querySelectorAll('.ct-btn').forEach(b => { b.disabled = false; });
+    } else {
+      // Not yet started — fetch now directly
+      cs.fetching = true;
+      card.querySelectorAll('.ct-btn').forEach(b => { b.disabled = true; });
+      try {
+        const data = await _imgFetch(itemId, slug);
+        const imgs = (data.images || []).filter(Boolean);
+        if (imgs.length) cs.images = imgs;
+      } catch (_) {}
+      cs.fetched  = true;
+      cs.fetching = false;
+      card.querySelectorAll('.ct-btn').forEach(b => { b.disabled = false; });
+    }
+    if (cs.images.length <= 1) {
+      card.querySelectorAll('.ct-btn').forEach(b => b.classList.add('ct-hidden'));
+      return;
+    }
+  }
+
+  if (cs.images.length <= 1) return;
+  cs.idx = (cs.idx + dir + cs.images.length) % cs.images.length;
+  ctUpdateCard(card, cs);
+}
+
+function ctUpdateCard(card, cs) {
+  const thumb = card.querySelector('.card-thumb');
+  if (!thumb) return;
+  const img = thumb.querySelector('img');
+  if (img && cs.images[cs.idx]) img.src = cs.images[cs.idx];
+  const count = thumb.querySelector('.ct-count');
+  if (count) {
+    if (cs.images.length > 1) {
+      count.textContent   = `${cs.idx + 1} / ${cs.images.length}`;
+      count.style.display = '';
+    } else {
+      count.style.display = 'none';
+    }
+  }
+}
+
+// ── Lightbox ──────────────────────────────────────────────────
+const lbState = { images: [], idx: 0 };
+
+async function lbOpen(itemId, itemSlug, itemTitle, fallbackImg) {
+  const veil = document.getElementById('lb-veil');
+  // Reset
+  document.getElementById('lb-img').style.display = 'none';
+  document.getElementById('lb-loader').style.display = 'flex';
+  document.getElementById('lb-counter').style.display = 'none';
+  document.getElementById('lb-strip').innerHTML = '';
+  document.getElementById('lb-prev').classList.add('hidden');
+  document.getElementById('lb-next').classList.add('hidden');
+  document.getElementById('lb-title').textContent = itemTitle || '';
+  lbState.images = [];
+  lbState.idx = 0;
+  veil.classList.add('open');
+
+  // Start with fallback image immediately
+  if (fallbackImg) {
+    document.getElementById('lb-loader').style.display = 'none';
+    document.getElementById('lb-img').src = fallbackImg;
+    document.getElementById('lb-img').style.display = 'block';
+    lbState.images = [fallbackImg];
+    lbUpdateUI();
+  }
+
+  // Fetch all images from backend
+  try {
+    const slug = itemSlug || '';
+    const res  = await fetch(`/api/item_images/${encodeURIComponent(itemId)}?slug=${encodeURIComponent(slug)}`);
+    const data = await res.json();
+    const imgs = (data.images || []).filter(Boolean);
+    if (imgs.length > 0) {
+      lbState.images = imgs;
+      lbState.idx    = 0;
+      lbBuildStrip();
+      lbShowIdx(0);
+    }
+  } catch(e) {
+    console.warn('lb fetch failed', e);
+    // keep fallback
+  }
+  document.getElementById('lb-loader').style.display = 'none';
+}
+
+function lbClose() {
+  document.getElementById('lb-veil').classList.remove('open');
+  const img = document.getElementById('lb-img');
+  img.classList.remove('zoomed');
+  img.style.removeProperty('--zx');
+  img.style.removeProperty('--zy');
+  img.src = '';
+}
+
+function lbHandleBackdrop(e) {
+  if (e.target === document.getElementById('lb-veil')) lbClose();
+}
+
+function lbImgClick(e) {
+  const img = e.currentTarget;
+  if (img.classList.contains('zoomed')) {
+    img.classList.remove('zoomed');
+    img.style.removeProperty('--zx');
+    img.style.removeProperty('--zy');
+    return;
+  }
+  // Calculate offset of click relative to image center, then invert
+  // so the clicked spot moves to center
+  const r  = img.getBoundingClientRect();
+  const cx = r.left + r.width  / 2;
+  const cy = r.top  + r.height / 2;
+  const dx = e.clientX - cx;   // pixels from centre of image
+  const dy = e.clientY - cy;
+  // After scale(2.5), to bring click-point to centre we translate by -dx*(1/scale remains, factor is)
+  // translate in un-scaled units: offset = -click_delta / scale
+  const scale = 2.5;
+  const tx = -(dx / scale);
+  const ty = -(dy / scale);
+  img.style.setProperty('--zx', `${tx}px`);
+  img.style.setProperty('--zy', `${ty}px`);
+  img.classList.add('zoomed');
+}
+
+function lbShowIdx(i) {
+  const imgs = lbState.images;
+  if (!imgs.length) return;
+  i = (i + imgs.length) % imgs.length;
+  lbState.idx = i;
+
+  const imgEl = document.getElementById('lb-img');
+  // Reset zoom when switching images
+  imgEl.classList.remove('zoomed');
+  imgEl.style.removeProperty('--zx');
+  imgEl.style.removeProperty('--zy');
+  imgEl.classList.add('fading');
+  setTimeout(() => {
+    imgEl.src           = imgs[i];
+    imgEl.style.display = 'block';
+    imgEl.classList.remove('fading');
+  }, 180);
+
+  document.getElementById('lb-loader').style.display = 'none';
+  lbUpdateUI();
+  lbSyncStrip(i);
+}
+
+function lbGo(dir) { lbShowIdx(lbState.idx + dir); }
+
+function lbUpdateUI() {
+  const n = lbState.images.length;
+  const i = lbState.idx;
+  const counter = document.getElementById('lb-counter');
+  const prev    = document.getElementById('lb-prev');
+  const next    = document.getElementById('lb-next');
+  if (n > 1) {
+    counter.textContent    = `${i + 1} / ${n}`;
+    counter.style.display  = 'block';
+    prev.classList.toggle('hidden', false);
+    next.classList.toggle('hidden', false);
+  } else {
+    counter.style.display = 'none';
+    prev.classList.add('hidden');
+    next.classList.add('hidden');
+  }
+}
+
+function lbBuildStrip() {
+  const strip = document.getElementById('lb-strip');
+  strip.innerHTML = '';
+  lbState.images.forEach((src, i) => {
+    const t = document.createElement('div');
+    t.className = 'lb-thumb' + (i === 0 ? ' active' : '');
+    t.dataset.idx = i;
+    t.onclick = () => lbShowIdx(i);
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    img.loading = 'lazy';
+    t.appendChild(img);
+    strip.appendChild(t);
+  });
+}
+
+function lbSyncStrip(i) {
+  document.querySelectorAll('.lb-thumb').forEach(t => {
+    t.classList.toggle('active', parseInt(t.dataset.idx) === i);
+  });
+}
+
+function lbImgLoaded() {
+  document.getElementById('lb-loader').style.display = 'none';
+}
+
+function lbImgError() {
+  document.getElementById('lb-loader').style.display = 'none';
+  const imgEl = document.getElementById('lb-img');
+  // If multi-image, skip to next on error
+  if (lbState.images.length > 1) {
+    const next = (lbState.idx + 1) % lbState.images.length;
+    if (next !== lbState.idx) lbShowIdx(next);
+  }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lb-veil').classList.contains('open')) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') lbGo(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   lbGo(-1);
+  if (e.key === 'Escape') lbClose();
+});
+
+// ── Helpers ───────────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Init ──────────────────────────────────────────────────────
+(async () => {
+  const btn = document.getElementById('btn-toggle');
+  try {
+    // Load last scan items first, fall back to recent matches
+    let loaded = await fetch('/api/scan_items').then(r => r.json()).catch(() => []);
+    if (!loaded.length)
+      loaded = await fetch('/api/items').then(r => r.json()).catch(() => []);
+
+    // Load oldest-first so newest end up at top via initial=true (append order)
+    loaded.slice().reverse().forEach(item => {
+      try {
+        item.is_new   = item.is_new   ?? false;
+        item.is_match = item.is_match ?? false;
+        addCard(item, true);
+      } catch(e) { console.warn('addCard error:', e, item); }
+    });
+
+    await refreshStatus();
+    setInterval(refreshStatus, 6000);
+
+    // Mark default sort button active
+    document.getElementById('sort-date')?.classList.add('active');
+
+    if ('Notification' in window) {
+      updateNotifBtn(Notification.permission);
+      // If permission is still "default", show a subtle prompt after 4s
+      if (Notification.permission === 'default') {
+        setTimeout(() => {
+          // Only auto-ask if the page is still in focus (user is present)
+          if (!document.hidden) requestNotifPermission();
+        }, 4000);
+      }
+    } else {
+      document.getElementById('btn-notif').style.display = 'none';
+    }
+
+    // If monitor was already running when page loaded, show a note in the log
+    if (isRunning) {
+      appendLog('--:--', 'Monitor activo — esperando siguiente escaneo…', 'info');
+    }
+  } catch(e) {
+    console.error('Init error:', e);
+    appendLog('--:--', 'Error al inicializar: ' + e.message, 'error');
+  } finally {
+    // Always enable the button regardless of errors
+    btn.disabled = false;
+    btn.style.opacity = '';
+    btn.style.cursor  = '';
+  }
+})();
+</script>
+</body>
+</html>

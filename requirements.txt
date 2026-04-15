@@ -1,0 +1,5 @@
+requests>=2.28.0
+cloudscraper>=1.2.71
+playwright>=1.40.0
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
