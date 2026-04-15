@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wallapop Monitor</string>
+    <string name="server_dialog_title">Dirección del servidor</string>
+    <string name="server_dialog_hint">http://192.168.1.100:8080</string>
+    <string name="server_dialog_msg">Introduce la URL del monitor (IP de tu PC en la red local)</string>
+    <string name="btn_connect">Conectar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="service_notif_title">Wallapop Monitor</string>
+    <string name="service_notif_text">Escuchando nuevos anuncios…</string>
+    <string name="channel_service_name">Servicio de fondo</string>
+    <string name="channel_service_desc">Notificación persistente mientras el monitor está activo</string>
+    <string name="channel_items_name">Nuevos anuncios</string>
+    <string name="channel_items_desc">Alerta cuando aparece un anuncio nuevo en Wallapop</string>
+    <string name="settings_content_desc">Configuración</string>
+    <string name="no_server_configured">Sin servidor configurado</string>
+</resources>

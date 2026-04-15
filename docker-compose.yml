@@ -5,11 +5,11 @@ services:
     ports:
       - "${PORT:-8080}:8080"
     volumes:
-      # Persiste config y estado fuera del contenedor
+      # El entrypoint.sh enlaza /data/* → /app/* al arrancar
       # Crea wallapop_config.json copiando wallapop_config.example.json
-      - ./wallapop_config.json:/app/wallapop_config.json:ro
-      - ./seen_items.json:/app/seen_items.json
-      - ./recent_items.json:/app/recent_items.json
+      - ./wallapop_config.json:/data/wallapop_config.json
+      - ./seen_items.json:/data/seen_items.json
+      - ./recent_items.json:/data/recent_items.json
     restart: unless-stopped
     environment:
       - PYTHONUNBUFFERED=1
