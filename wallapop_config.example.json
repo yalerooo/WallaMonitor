@@ -3,7 +3,9 @@
   "keywords": "nintendo new 3ds",
   "extra_keywords": [
     "new nintendo 3ds",
-    "n3ds"
+    "n3ds",
+    "new 3ds xl",
+    "nintendo 3ds xl"
   ],
   "_ayuda_extra_keywords": "Búsquedas adicionales que se combinan con 'keywords'. Los duplicados se eliminan automáticamente.",
   "category_id": "24200",
@@ -18,11 +20,28 @@
   "_ayuda_display": "Solo se muestran anuncios cuyo título contenga alguna de estas palabras. Los que cumplen todos los filtros siempre se muestran.",
   "filters": {
     "max_price": 200,
-    "min_price": 50,
+    "min_price": 115,
     "required_keywords": [],
-    "required_any_keywords": [],
-    "excluded_keywords": [],
-    "title_first_word_exclude": [],
+    "required_any_keywords": [
+      "xl",
+      "ll",
+      "new 3ds",
+      "3ds xl",
+      "3ds ll",
+      "new nintendo",
+      "n3ds"
+    ],
+    "excluded_keywords": [
+      "switch"
+    ],
+    "title_first_word_exclude": [
+      "juego",
+      "juegos",
+      "placa",
+      "legacy",
+      "lote",
+      "videojuego"
+    ],
     "conditions": [],
     "location_city": null,
     "max_distance_km": null,
