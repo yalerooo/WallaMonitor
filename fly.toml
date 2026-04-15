@@ -1,0 +1,26 @@
+app = 'app-red-meadow-1038'
+primary_region = 'mad'   # Madrid — el más cercano a España
+
+[build]
+
+[http_service]
+  internal_port     = 8080
+  force_https       = true
+  auto_stop_machines = 'off'   # El monitor debe estar siempre activo
+  min_machines_running = 1
+
+[[vm]]
+  memory   = '256mb'   # Suficiente para scan por API. Si activas deep_scan_playwright, sube a '1gb'
+  cpu_kind = 'shared'
+  cpus     = 1
+
+# Volumen persistente para wallapop_config.json, seen_items.json y recent_items.json
+[mounts]
+  source      = 'wallapop_data'
+  destination = '/data'
+
+[env]
+  PYTHONUNBUFFERED = "1"
+  # Con 256 MB RAM, desactivar Playwright es recomendable.
+  # Para activarlo: sube la VM a 1gb y borra esta línea (o ponla en false en tu config).
+  FORCE_API_ONLY = "1"
